@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — AN HUYNH FF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+  <div id="loginGate" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-8 shadow-2xl">
+      <h1 class="text-xl font-bold text-sky-400 text-center mb-2">Admin Dashboard</h1>
+      <p class="text-slate-400 text-sm text-center mb-6">Free Fire Auth & Config</p>
+      <input id="adminKeyIn" type="password" placeholder="Admin123"
+        class="w-full rounded-xl border border-slate-600 bg-slate-950 px-4 py-3 mb-3 focus:border-sky-500 outline-none" />
+      <p id="loginErr" class="text-red-400 text-sm mb-3 hidden"></p>
+      <button id="btnLogin" class="w-full rounded-xl bg-sky-500 py-3 font-bold text-slate-900 hover:bg-sky-400">Đăng nhập</button>
+    </div>
+  </div>
+
+  <div id="dash" class="hidden max-w-6xl mx-auto p-6">
+    <header class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-800 pb-6 mb-6">
+      <div>
+        <p class="text-xs text-sky-400 font-bold uppercase tracking-widest">AN HUYNH</p>
+        <h1 class="text-2xl font-black">Admin Dashboard</h1>
+      </div>
+      <button id="btnLogout" class="rounded-lg border border-red-500/40 px-4 py-2 text-red-400 text-sm hover:bg-red-500/10">Đăng xuất</button>
+    </header>
+
+    <nav class="flex flex-wrap gap-2 mb-6">
+      <button data-tab="keys" class="tab px-4 py-2 rounded-lg text-sm font-semibold bg-sky-500 text-slate-900">Key Management</button>
+      <button data-tab="presets" class="tab px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300">Device Presets</button>
+      <button data-tab="config" class="tab px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300">System Config</button>
+      <button data-tab="logs" class="tab px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300">System Logs</button>
+    </nav>
+
+  <!-- Tab 1: Keys -->
+  <section id="panel-keys" class="panel">
+    <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-5 mb-5">
+      <h2 class="font-bold text-sky-300 mb-4">Tạo Key mới</h2>
+      <div class="flex flex-wrap gap-3 items-end">
+        <select id="keyDuration" class="rounded-lg bg-slate-950 border border-slate-600 px-3 py-2">
+          <option value="1">1 ngày</option>
+          <option value="7">7 ngày</option>
+          <option value="30" selected>30 ngày</option>
+        </select>
+        <button id="btnCreateKey" class="rounded-lg bg-emerald-500 px-5 py-2 font-bold text-slate-900">Tạo Key</button>
+        <span id="keyMsg" class="text-emerald-400 text-sm"></span>
+      </div>
+    </div>
+    <div class="overflow-x-auto rounded-xl border border-slate-800">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-900 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="p-3 text-left">Key</th>
+            <th class="p-3 text-left">Status</th>
+            <th class="p-3 text-left">Fingerprint</th>
+            <th class="p-3 text-left">Hết hạn</th>
+            <th class="p-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="keysBody" class="divide-y divide-slate-800"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Tab 2: Presets -->
+  <section id="panel-presets" class="panel hidden">
+    <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-5 mb-5">
+      <h2 class="font-bold text-amber-400 mb-4">Preset độ nhạy (ghi đè AI)</h2>
+      <input type="hidden" id="presetEditId" />
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <input id="pDevice" placeholder="deviceModel (VD: iPhone 15 Pro Max)" class="rounded-lg bg-slate-950 border border-slate-600 px-3 py-2 md:col-span-2" />
+        <input id="pGeneral" type="number" placeholder="general" class="rounded-lg bg-slate-950 border border-slate-600 px-3 py-2" />
+        <input id="pRedDot" type="number" placeholder="redDot" class="rounded-lg bg-slate-950 border border-slate-600 px-3 py-2" />
+        <input id="pScope2x" type="number" placeholder="scope2x" class="rounded-lg bg-slate-950 border border-slate-600 px-3 py-2" />
+        <input id="pScope4x" type="number" placeholder="scope4x" class="rounded-lg bg-slate-950 border border-slate-600 px-3 py-2" />
+        <input id="pFire" type="number" min="42" max="55" placeholder="fireButtonSize 42-55" class="rounded-lg bg-slate-950 border border-slate-600 px-3 py-2" />
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button id="btnSavePreset" class="rounded-lg bg-sky-500 px-5 py-2 font-bold text-slate-900">Lưu Preset</button>
+        <button id="btnCancelPreset" class="rounded-lg bg-slate-800 px-4 py-2 text-sm hidden">Hủy</button>
+      </div>
+      <p id="presetMsg" class="text-sm mt-2"></p>
+    </div>
+    <div class="overflow-x-auto rounded-xl border border-slate-800">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-900 text-slate-400 text-xs uppercase">
+          <tr>
+            <th class="p-3">Device</th>
+            <th class="p-3">Gen</th>
+            <th class="p-3">Red</th>
+            <th class="p-3">2x</th>
+            <th class="p-3">4x</th>
+            <th class="p-3">Fire%</th>
+            <th class="p-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="presetsBody" class="divide-y divide-slate-800"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Tab 3: Config -->
+  <section id="panel-config" class="panel hidden max-w-lg">
+    <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
+      <h2 class="font-bold text-sky-300 mb-4">System Config</h2>
+      <label class="text-xs text-slate-400">downloadTitle</label>
+      <input id="cfgTitle" class="w-full rounded-lg bg-slate-950 border border-slate-600 px-3 py-2 mb-3 mt-1" />
+      <label class="text-xs text-slate-400">downloadLink</label>
+      <input id="cfgLink" class="w-full rounded-lg bg-slate-950 border border-slate-600 px-3 py-2 mb-4 mt-1" />
+      <button id="btnSaveCfg" class="rounded-lg bg-sky-500 px-5 py-2 font-bold text-slate-900">Lưu</button>
+      <p id="cfgMsg" class="text-sm mt-2 text-emerald-400"></p>
+    </div>
+  </section>
+
+  <!-- Tab 4: Logs -->
+  <section id="panel-logs" class="panel hidden">
+    <div class="flex justify-between items-center mb-3">
+      <h2 class="font-bold text-sky-300">System Logs</h2>
+      <button id="btnRefreshLogs" class="text-sky-400 text-sm hover:underline">Làm mới</button>
+    </div>
+    <div class="overflow-auto max-h-[70vh] rounded-xl border border-slate-800">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-900 text-slate-400 text-xs uppercase sticky top-0">
+          <tr>
+            <th class="p-3 text-left">Key</th>
+            <th class="p-3 text-left">IP</th>
+            <th class="p-3 text-left">Fingerprint</th>
+            <th class="p-3 text-left">Status</th>
+            <th class="p-3 text-left">Time</th>
+          </tr>
+        </thead>
+        <tbody id="logsBody" class="divide-y divide-slate-800"></tbody>
+      </table>
+    </div>
+  </section>
+  </div>
+
+  <script>
+    const API = '/api/admin';
+
+    async function api(path, opts = {}) {
+      const r = await fetch(API + path, {
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.message || 'Lỗi');
+      return j;
+    }
+
+    const loginGate = document.getElementById('loginGate');
+    const dash = document.getElementById('dash');
+
+    async function checkMe() {
+      try {
+        const { isAdmin } = await api('/me');
+        if (isAdmin) {
+          loginGate.classList.add('hidden');
+          dash.classList.remove('hidden');
+          loadAll();
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById('btnLogin').onclick = async () => {
+      const err = document.getElementById('loginErr');
+      try {
+        await api('/login', {
+          method: 'POST',
+          body: JSON.stringify({ adminKey: document.getElementById('adminKeyIn').value }),
+        });
+        err.classList.add('hidden');
+        loginGate.classList.add('hidden');
+        dash.classList.remove('hidden');
+        loadAll();
+      } catch (e) {
+        err.textContent = e.message;
+        err.classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('btnLogout').onclick = async () => {
+      await api('/logout', { method: 'POST' });
+      location.reload();
+    };
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach((b) => {
+          b.className = 'tab px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300';
+        });
+        btn.className = 'tab px-4 py-2 rounded-lg text-sm font-semibold bg-sky-500 text-slate-900';
+        document.querySelectorAll('.panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('panel-' + btn.dataset.tab).classList.remove('hidden');
+        if (btn.dataset.tab === 'logs') loadLogs();
+      };
+    });
+
+    function fmt(d) {
+      return d ? new Date(d).toLocaleString('vi-VN') : '—';
+    }
+
+    function badge(s) {
+      const c = { success: 'text-emerald-400', failed_device: 'text-amber-400', failed_expired: 'text-red-400', active: 'text-emerald-400', banned: 'text-red-400' };
+      return `<span class="${c[s] || 'text-slate-400'} font-semibold text-xs">${s}</span>`;
+    }
+
+    async function loadKeys() {
+      const { data } = await api('/keys');
+      document.getElementById('keysBody').innerHTML = data.map((k) => `
+        <tr class="hover:bg-slate-900/50">
+          <td class="p-3 font-mono text-sky-300">${k.keyString}</td>
+          <td class="p-3">${badge(k.status)}</td>
+          <td class="p-3 text-xs text-amber-300 font-mono max-w-[140px] truncate" title="${k.browserFingerprint || ''}">${k.browserFingerprint || '—'}</td>
+          <td class="p-3 text-xs text-slate-400">${fmt(k.expiredAt)}</td>
+          <td class="p-3 text-right space-x-1">
+            ${k.status === 'active' ? `<button data-ban="${k._id}" class="text-xs text-red-400">Ban</button>` : `<button data-act="${k._id}" class="text-xs text-emerald-400">Activate</button>`}
+            <button data-rfp="${k._id}" class="text-xs text-amber-400">Reset Fingerprint</button>
+          </td>
+        </tr>`).join('');
+      document.querySelectorAll('[data-ban]').forEach((b) => b.onclick = () => patchKey(b.dataset.ban, 'banned'));
+      document.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => patchKey(b.dataset.act, 'active'));
+      document.querySelectorAll('[data-rfp]').forEach((b) => b.onclick = async () => {
+        await api('/keys/' + b.dataset.rfp + '/reset-fingerprint', { method: 'PATCH' });
+        loadKeys();
+      });
+    }
+
+    async function patchKey(id, status) {
+      await api('/keys/' + id + '/status', { method: 'PATCH', body: JSON.stringify({ status }) });
+      loadKeys();
+    }
+
+    document.getElementById('btnCreateKey').onclick = async () => {
+      const msg = document.getElementById('keyMsg');
+      const res = await api('/keys', {
+        method: 'POST',
+        body: JSON.stringify({ durationDays: Number(document.getElementById('keyDuration').value) }),
+      });
+      msg.textContent = 'Key: ' + res.data.keyString;
+      loadKeys();
+    };
+
+    function clearPresetForm() {
+      document.getElementById('presetEditId').value = '';
+      ['pDevice','pGeneral','pRedDot','pScope2x','pScope4x','pFire'].forEach((id) => document.getElementById(id).value = '');
+      document.getElementById('btnCancelPreset').classList.add('hidden');
+    }
+
+    async function loadPresets() {
+      const { data } = await api('/presets');
+      document.getElementById('presetsBody').innerHTML = data.map((p) => `
+        <tr>
+          <td class="p-3">${p.deviceModel}</td>
+          <td class="p-3">${p.general}</td>
+          <td class="p-3">${p.redDot}</td>
+          <td class="p-3">${p.scope2x}</td>
+          <td class="p-3">${p.scope4x}</td>
+          <td class="p-3">${p.fireButtonSize}%</td>
+          <td class="p-3 text-right">
+            <button data-edit="${p._id}" class="text-sky-400 text-xs mr-2">Edit</button>
+            <button data-del="${p._id}" class="text-red-400 text-xs">Delete</button>
+          </td>
+        </tr>`).join('');
+      document.querySelectorAll('[data-edit]').forEach((btn) => {
+        btn.onclick = () => {
+          const p = data.find((x) => x._id === btn.dataset.edit);
+          document.getElementById('presetEditId').value = p._id;
+          document.getElementById('pDevice').value = p.deviceModel;
+          document.getElementById('pGeneral').value = p.general;
+          document.getElementById('pRedDot').value = p.redDot;
+          document.getElementById('pScope2x').value = p.scope2x;
+          document.getElementById('pScope4x').value = p.scope4x;
+          document.getElementById('pFire').value = p.fireButtonSize;
+          document.getElementById('btnCancelPreset').classList.remove('hidden');
+        };
+      });
+      document.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.onclick = async () => {
+          if (!confirm('Xóa preset?')) return;
+          await api('/presets/' + btn.dataset.del, { method: 'DELETE' });
+          loadPresets();
+        };
+      });
+    }
+
+    document.getElementById('btnSavePreset').onclick = async () => {
+      const body = {
+        deviceModel: document.getElementById('pDevice').value,
+        general: document.getElementById('pGeneral').value,
+        redDot: document.getElementById('pRedDot').value,
+        scope2x: document.getElementById('pScope2x').value,
+        scope4x: document.getElementById('pScope4x').value,
+        fireButtonSize: document.getElementById('pFire').value,
+      };
+      const id = document.getElementById('presetEditId').value;
+      if (id) await api('/presets/' + id, { method: 'PATCH', body: JSON.stringify(body) });
+      else await api('/presets', { method: 'POST', body: JSON.stringify(body) });
+      document.getElementById('presetMsg').textContent = 'Đã lưu.';
+      clearPresetForm();
+      loadPresets();
+    };
+    document.getElementById('btnCancelPreset').onclick = clearPresetForm;
+
+    async function loadConfig() {
+      const { data } = await api('/config');
+      document.getElementById('cfgTitle').value = data.downloadTitle || '';
+      document.getElementById('cfgLink').value = data.downloadLink || '';
+    }
+    document.getElementById('btnSaveCfg').onclick = async () => {
+      await api('/config', {
+        method: 'POST',
+        body: JSON.stringify({
+          downloadTitle: document.getElementById('cfgTitle').value,
+          downloadLink: document.getElementById('cfgLink').value,
+        }),
+      });
+      document.getElementById('cfgMsg').textContent = 'Đã lưu.';
+    };
+
+    async function loadLogs() {
+      const { data } = await api('/logs');
+      document.getElementById('logsBody').innerHTML = data.map((l) => `
+        <tr class="hover:bg-slate-900/50">
+          <td class="p-3 font-mono text-xs">${l.keyUsed}</td>
+          <td class="p-3 text-xs">${l.ipAddress}</td>
+          <td class="p-3 text-xs font-mono text-amber-300 max-w-[120px] truncate">${l.fingerprintUsed || '—'}</td>
+          <td class="p-3">${badge(l.status)}</td>
+          <td class="p-3 text-xs text-slate-500">${fmt(l.timestamp)}</td>
+        </tr>`).join('');
+    }
+    document.getElementById('btnRefreshLogs').onclick = loadLogs;
+
+    function loadAll() {
+      loadKeys();
+      loadPresets();
+      loadConfig();
+      loadLogs();
+    }
+
+    setInterval(() => {
+      if (!dash.classList.contains('hidden') && !document.getElementById('panel-logs').classList.contains('hidden')) {
+        loadLogs();
+      }
+    }, 8000);
+
+    checkMe();
+  </script>
+</body>
+</html>
